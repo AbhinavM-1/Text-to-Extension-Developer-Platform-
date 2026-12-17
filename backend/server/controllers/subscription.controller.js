@@ -13,8 +13,8 @@ import { recordActivity } from '../services/activity.service.js';
 
 const PLAN_PRICES = {
   free: { monthly: 0, yearly: 0 },
-  pro: { monthly: 499, yearly: 4990 },
-  premium: { monthly: 1499, yearly: 14990 },
+  pro: { monthly: 99, yearly: 990 },
+  premium: { monthly: 299, yearly: 2990 },
 };
 
 function nextRenewalDate(cycle) {

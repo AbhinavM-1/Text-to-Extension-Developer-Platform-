@@ -340,6 +340,7 @@ export default function Dashboard() {
 
           <main className="min-w-0 flex-1">
             <TopNav
+              key={user?._id || user?.email || 'guest'}
               user={user}
               subscription={subscription}
               notifications={notifications}
@@ -560,14 +561,14 @@ const billingPlans = {
   },
   pro: {
     name: 'Pro',
-    price: { monthly: 499, yearly: 4990 },
+    price: { monthly: 99, yearly: 990 },
     badge: 'Recommended',
     description: 'For creators shipping extension ideas regularly.',
     features: ['100 extensions per month', 'Edit request system', 'Version history', 'Priority ZIP packaging'],
   },
   premium: {
     name: 'Premium',
-    price: { monthly: 1499, yearly: 14990 },
+    price: { monthly: 299, yearly: 2990 },
     badge: 'Scale',
     description: 'For production extension builds and API-enabled ideas.',
     features: ['500 extensions per month', 'API-call extensions', 'Priority support', 'Server-verified payment receipt'],
@@ -928,15 +929,6 @@ function TopNav({ user, subscription, notifications = [], search, setSearch, onS
   const unreadCount = notifications.filter(item => !readSet.has(item.id)).length;
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(notificationStorageKey) || '[]');
-      setReadNotificationIds(Array.isArray(saved) ? saved : []);
-    } catch {
-      setReadNotificationIds([]);
-    }
-  }, [notificationStorageKey]);
-
-  useEffect(() => {
     localStorage.setItem(notificationStorageKey, JSON.stringify(readNotificationIds));
   }, [notificationStorageKey, readNotificationIds]);
 
@@ -1253,7 +1245,11 @@ function buildAnalyticsData(extensions, payments) {
     if (target && payment.status === 'paid') target.payments += 1;
   });
 
-  return days.map(({ date, ...item }) => item);
+  return days.map(item => {
+    const cleanItem = { ...item };
+    delete cleanItem.date;
+    return cleanItem;
+  });
 }
 
 function AnalyticsSummary({ extensions, payments, storageKb, subscription, dailyUsage }) {
@@ -1522,7 +1518,6 @@ function ProfileSettings({ user, updateProfile }) {
 
 function CommandPalette({ open, onClose, setPrompt, setActivePage }) {
   const [query, setQuery] = useState('');
-  const fileInputRef = useRef(null);
 
   const actions = useMemo(() => [
     ...promptSuggestions.map(suggestion => ({
@@ -1591,7 +1586,7 @@ function CommandPalette({ open, onClose, setPrompt, setActivePage }) {
       label: 'Import Prompt File',
       description: 'Load a .txt or .md prompt into the generator',
       Icon: Upload,
-      run: () => fileInputRef.current?.click(),
+      run: () => document.getElementById('prompt-file-import')?.click(),
     },
   ], [onClose, setActivePage, setPrompt]);
 
@@ -1631,7 +1626,7 @@ function CommandPalette({ open, onClose, setPrompt, setActivePage }) {
               <Command size={18} className="text-[#00E599]" />
               <input value={query} onChange={event => setQuery(event.target.value)} autoFocus placeholder="Search commands, templates, shortcuts..." className="flex-1 bg-transparent text-sm outline-none placeholder:text-[#6B7280]" />
             </div>
-            <input ref={fileInputRef} type="file" accept=".txt,.md,text/plain,text/markdown" className="hidden" onChange={handlePromptImport} />
+            <input id="prompt-file-import" type="file" accept=".txt,.md,text/plain,text/markdown" className="hidden" onChange={handlePromptImport} />
             <div className="mt-3 space-y-2">
               {filteredActions.length ? filteredActions.map(({ id, label, description, Icon, run }) => (
                 <button key={id} type="button" onClick={run} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-[#D1D5DB] hover:bg-[#111827]">
